@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "jokke82.pomodoro",
+  "name": "Pomodoro",
+  "version": "1.2.0",
+  "author": "Joachim Keyser",
+  "description": "A focus timer in the bar: focus sessions, short breaks and a long break after every few sessions. Set the lengths in the panel. Do not disturb follows focus, and radio or brown noise can play while you work.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Pomodoro",
+    "description": "Focus timer with a countdown in the bar, adjustable durations and a notification when a session ends.",
+    "category": "Time",
+    "aliases": [
+      "focus",
+      "timer"
+    ],
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "focusMinutes": 25,
+      "shortBreakMinutes": 5,
+      "longBreakMinutes": 15,
+      "sessionsBeforeLongBreak": 4,
+      "sound": "off",
+      "radioUrl": "https://ice1.somafm.com/groovesalad-128-mp3"
+    },
+    "schema": [
+      {
+        "key": "focusMinutes",
+        "type": "integer",
+        "label": "Focus session (minutes)",
+        "min": 1,
+        "max": 180,
+        "defaultValue": 25
+      },
+      {
+        "key": "shortBreakMinutes",
+        "type": "integer",
+        "label": "Short break (minutes)",
+        "min": 1,
+        "max": 180,
+        "defaultValue": 5
+      },
+      {
+        "key": "longBreakMinutes",
+        "type": "integer",
+        "label": "Long break (minutes)",
+        "min": 1,
+        "max": 180,
+        "defaultValue": 15
+      },
+      {
+        "key": "sessionsBeforeLongBreak",
+        "type": "integer",
+        "label": "Focus sessions before a long break",
+        "min": 1,
+        "max": 12,
+        "defaultValue": 4
+      },
+      {
+        "key": "sound",
+        "type": "string",
+        "label": "Sound during focus sessions: off, radio or noise",
+        "defaultValue": "off"
+      },
+      {
+        "key": "radioUrl",
+        "type": "string",
+        "label": "Radio stream (https URL)",
+        "defaultValue": "https://ice1.somafm.com/groovesalad-128-mp3"
+      }
+    ]
+  }
+}
