@@ -10,6 +10,8 @@
   "action.pause": "Pause",
   "action.skip": "Skip",
   "action.reset": "Reset",
+  "action.longNext": "LFB",
+  "action.longNextTip": "Long fucking break: the next break is a long one",
   "sound.title": "Focus sound",
   "sound.off": "Off",
   "sound.radio": "Radio",

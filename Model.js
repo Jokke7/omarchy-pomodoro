@@ -7,6 +7,7 @@
 //   remainingMs  time left while paused; 0 means the phase has not started
 //   totalMs      length of the phase when it started, for the progress bar
 //   completed    focus sessions finished in the current cycle
+//   longNext     the next break is a long one, whatever the session count
 
 var MAX_MINUTES = 180
 // A timer found this long past its end (suspend, shell down) is dropped
@@ -41,13 +42,13 @@ function sessionsPerCycle(settings) {
   return clampInt(settings ? settings.sessionsBeforeLongBreak : undefined, 1, 12, 4)
 }
 
-function idle(phase, completed) {
-  return { phase: phase, running: false, endsAt: 0, remainingMs: 0, totalMs: 0, completed: completed }
+function idle(phase, completed, longNext) {
+  return { phase: phase, running: false, endsAt: 0, remainingMs: 0, totalMs: 0, completed: completed, longNext: longNext === true }
 }
 
 function started(phase, completed, settings, now) {
   var total = durationMs(phase, settings)
-  return { phase: phase, running: true, endsAt: now + total, remainingMs: 0, totalMs: total, completed: completed }
+  return { phase: phase, running: true, endsAt: now + total, remainingMs: 0, totalMs: total, completed: completed, longNext: false }
 }
 
 // The state file is user-writable, so nothing in it is taken on trust.
@@ -63,7 +64,8 @@ function parse(text) {
     endsAt: isFinite(endsAt) ? endsAt : 0,
     remainingMs: clampInt(raw.remainingMs, 0, MAX_MINUTES * 60000, 0),
     totalMs: clampInt(raw.totalMs, 0, MAX_MINUTES * 60000, 0),
-    completed: clampInt(raw.completed, 0, 12, 0)
+    completed: clampInt(raw.completed, 0, 12, 0),
+    longNext: raw.longNext === true
   }
 }
 
@@ -92,24 +94,32 @@ function toggle(state, settings, now) {
     endsAt: state.running ? 0 : now + left,
     remainingMs: state.running ? Math.max(1, left) : 0,
     totalMs: state.totalMs > 0 ? state.totalMs : left,
-    completed: state.completed
+    completed: state.completed,
+    longNext: state.longNext
   }
 }
 
 // What follows the current phase: a break starts by itself after focus, and
-// focus waits to be started after a break.
+// focus waits to be started after a break. The break is long at the end of
+// the cycle, or when asked for; a long break starts a new cycle.
 function next(state, settings, now) {
-  if (state.phase !== "focus") return idle("focus", state.phase === "longBreak" ? 0 : state.completed)
+  if (state.phase === "longBreak") return idle("focus", 0)
+  if (state.phase !== "focus") return idle("focus", state.completed, state.longNext)
 
   var completed = state.completed + 1
-  return started(completed >= sessionsPerCycle(settings) ? "longBreak" : "shortBreak", completed, settings, now)
+  var long = state.longNext || completed >= sessionsPerCycle(settings)
+  return started(long ? "longBreak" : "shortBreak", completed, settings, now)
+}
+
+function toggleLongNext(state) {
+  return Object.assign({}, state, { longNext: !state.longNext })
 }
 
 // Null while the running phase still has time left. Otherwise the state to
 // move to, and the phase that finished ("" when it went stale unannounced).
 function expire(state, settings, now) {
   if (!state.running || now < state.endsAt) return null
-  if (now - state.endsAt > STALE_MS) return { state: idle("focus", state.completed), finished: "" }
+  if (now - state.endsAt > STALE_MS) return { state: idle("focus", state.completed, state.longNext), finished: "" }
   return { state: next(state, settings, now), finished: state.phase }
 }
 
@@ -136,6 +146,7 @@ var ICON_PLAY = String.fromCodePoint(0xF040A)    // play
 var ICON_PAUSE = String.fromCodePoint(0xF03E4)   // pause
 var ICON_SKIP = String.fromCodePoint(0xF04AD)    // skip-next
 var ICON_RESET = String.fromCodePoint(0xF0450)   // refresh
+var ICON_LONG = String.fromCodePoint(0xF04B9)    // sofa
 var ICON_OFF = String.fromCodePoint(0xF0581)     // volume-off
 var ICON_RADIO = String.fromCodePoint(0xF0439)   // radio
 var ICON_NOISE = String.fromCodePoint(0xF078D)   // waves

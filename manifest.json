@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "jokke82.pomodoro",
   "name": "Pomodoro",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "author": "Joachim Keyser",
   "description": "A focus timer in the bar: focus sessions, short breaks and a long break after every few sessions. Set the lengths in the panel. Do not disturb follows focus, and radio or brown noise can play while you work.",
   "kinds": [

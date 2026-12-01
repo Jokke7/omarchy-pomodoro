@@ -48,6 +48,7 @@ Panel {
   function toggleTimer() { save(Model.toggle(timer, settings, Date.now())) }
   function skip() { save(Model.next(timer, settings, Date.now())) }
   function reset() { save(Model.idle("focus", 0)) }
+  function toggleLongNext() { save(Model.toggleLongNext(timer)) }
 
   // Sound and durations are settings, so they land in shell.json and reach
   // every instance from there.
@@ -64,16 +65,17 @@ Panel {
     updateSettings(patch)
   }
 
-  // Buttons by cursor index, row by row: start, skip and reset; the three
-  // sounds; then minus and plus for each of the three durations.
-  readonly property var rowSizes: [3, 3, 6]
+  // Buttons by cursor index, row by row: start, skip, reset and long break
+  // next; the three sounds; then minus and plus for each duration.
+  readonly property var rowSizes: [4, 3, 6]
 
   function runAction(index) {
     if (index === 0) toggleTimer()
     else if (index === 1) skip()
     else if (index === 2) reset()
-    else if (index < 6) setSound(Model.SOUNDS[index - 3])
-    else stepDuration(Model.PHASES[Math.floor((index - 6) / 2)], (index - 6) % 2 ? 1 : -1)
+    else if (index === 3) toggleLongNext()
+    else if (index < 7) setSound(Model.SOUNDS[index - 4])
+    else stepDuration(Model.PHASES[Math.floor((index - 7) / 2)], (index - 7) % 2 ? 1 : -1)
   }
 
   // Up and down keep the cursor at about the same place across the row;
@@ -177,6 +179,7 @@ Panel {
     function toggleWithNoise(): void { root.toggleWithNoise() }
     function skip(): void { root.skip() }
     function reset(): void { root.reset() }
+    function toggleLongNext(): void { root.toggleLongNext() }
   }
 
   TextMetrics {
@@ -318,6 +321,13 @@ Panel {
           }
           ActionButton { index: 1; iconText: Model.ICON_SKIP; text: strings.t("action.skip") }
           ActionButton { index: 2; iconText: Model.ICON_RESET; text: strings.t("action.reset") }
+          ActionButton {
+            index: 3
+            iconText: Model.ICON_LONG
+            text: strings.t("action.longNext")
+            tooltipText: strings.t("action.longNextTip")
+            active: root.timer.longNext
+          }
         }
 
         PanelSectionHeader {
@@ -330,9 +340,9 @@ Panel {
           width: parent.width
           spacing: Style.space(6)
 
-          ActionButton { index: 3; iconText: Model.ICON_OFF; text: strings.t("sound.off"); active: root.sound === "off" }
-          ActionButton { index: 4; iconText: Model.ICON_RADIO; text: strings.t("sound.radio"); active: root.sound === "radio" }
-          ActionButton { index: 5; iconText: Model.ICON_NOISE; text: strings.t("sound.noise"); active: root.sound === "noise" }
+          ActionButton { index: 4; iconText: Model.ICON_OFF; text: strings.t("sound.off"); active: root.sound === "off" }
+          ActionButton { index: 5; iconText: Model.ICON_RADIO; text: strings.t("sound.radio"); active: root.sound === "radio" }
+          ActionButton { index: 6; iconText: Model.ICON_NOISE; text: strings.t("sound.noise"); active: root.sound === "noise" }
         }
 
         PanelSectionHeader {
@@ -345,9 +355,9 @@ Panel {
           width: parent.width
           spacing: Style.space(6)
 
-          DurationStepper { phase: "focus"; index: 6 }
-          DurationStepper { phase: "shortBreak"; index: 8 }
-          DurationStepper { phase: "longBreak"; index: 10 }
+          DurationStepper { phase: "focus"; index: 7 }
+          DurationStepper { phase: "shortBreak"; index: 9 }
+          DurationStepper { phase: "longBreak"; index: 11 }
         }
       }
     }
@@ -409,7 +419,8 @@ Panel {
   component ActionButton: Button {
     required property int index
 
-    width: (parent.width - parent.spacing * 2) / 3
+    // Rows share their width evenly.
+    width: (parent.width - parent.spacing * (parent.children.length - 1)) / parent.children.length
     iconSize: Style.font.title
     fontSize: Style.font.bodySmall
     foreground: root.bar.foreground

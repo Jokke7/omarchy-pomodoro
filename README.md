@@ -19,6 +19,8 @@ omarchy plugin add https://github.com/Jokke7/omarchy-pomodoro --enable
 - Click the bar icon to open the panel, and right-click to start or pause.
 - The panel has start, skip and reset, the focus sound, and the length of each phase in minutes. The arrow keys (or `hjkl`) move between buttons, and Enter or Space presses one.
 - A break starts by itself when a focus session ends. The next focus session waits until you start it.
+- Every fourth focus session ends in a long break, and the count starts over. `sessionsBeforeLongBreak` sets how many.
+- **LFB** (long fucking break) makes the next break a long one, whatever the count. Press it again to change your mind.
 - While the timer runs, the bar shows the time left.
 
 The timer is kept in `~/.local/state/omarchy/jokke82.pomodoro.json`, so every monitor shows the same timer and it survives a shell restart.
@@ -34,6 +36,7 @@ omarchy-shell jokke82.pomodoro toggle           # open or close the panel
 omarchy-shell jokke82.pomodoro toggleTimer      # start or pause
 omarchy-shell jokke82.pomodoro toggleWithNoise  # start with brown noise, or pause
 omarchy-shell jokke82.pomodoro skip
+omarchy-shell jokke82.pomodoro toggleLongNext  # LFB
 omarchy-shell jokke82.pomodoro reset
 ```
 
